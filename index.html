@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="uk" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>З Новим 2027 Роком, моя Бусіно! 🎄✨ — Новорічна листівка-подяка</title>
+  <meta name="description" content="Інтерактивна новорічна листівка-подяка за неймовірний 2026 рік разом: усі збережені моменти, машина часу кохання, наші правила Love is та пісня для моєї Бусіни." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1915'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='38'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Scroll Progress Ribbon (CSS animation-timeline: scroll()) -->
+  <div id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Gentle Festive Snowfall Layer -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- 0. Festive New Year Envelope Intro -->
+  <div id="envelopeOverlay" class="envelope-overlay" role="dialog" aria-modal="true" aria-labelledby="envelopeTitle">
+    <div class="envelope-stage">
+      <span class="envelope-kicker">🎄 31 ГРУДНЯ 2026 • ОСОБИСТИЙ НОВОРІЧНИЙ ЛИСТ 🎄</span>
+      <div class="envelope-card">
+        <div class="envelope-flap" aria-hidden="true"></div>
+        <button id="waxSealBtn" type="button" class="wax-seal-btn" aria-label="Розпечатати новорічну листівку та увімкнути музику">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+        <div class="envelope-address">
+          <p id="envelopeTitle" class="envelope-to">Для моєї Бусіни ❄</p>
+          <p class="envelope-sub">З Новим 2027 Роком • Усі наші миті 2026</p>
+        </div>
+      </div>
+      <p class="envelope-hint">Натисни на червону печатку, щоб розпакувати листівку з новорічною мелодією ✨</p>
+      <button id="openQuietBtn" type="button" class="envelope-quiet-btn">Відкрити без музики</button>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation + Fairy-Light Garland -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-heart" aria-hidden="true">🎄</span>
+        <span>Моя Бусіна • 2027</span>
+      </a>
+      <nav class="nav-links" aria-label="Навігація листівкою">
+        <a href="#letterSection">Лист</a>
+        <a href="#momentsSection">Наш 2026</a>
+        <a href="#timeMachineSection">Машина часу</a>
+        <a href="#loveIsSection">Love is…</a>
+        <a href="#songSection">Пісня</a>
+        <a href="#finaleSection">2027 🎆</a>
+      </nav>
+      <div class="topbar-actions">
+        <button id="topMusicBtn" type="button" class="icon-pill-btn" aria-label="Увімкнути або призупинити новорічну пісню">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="music-label">Наша пісня</span>
+        </button>
+        <button id="snowToggleBtn" type="button" class="icon-pill-btn">❄ Сніг: вкл</button>
+        <button id="themeToggle" type="button" class="icon-pill-btn">☀ Сніжний ранок</button>
+      </div>
+    </div>
+    <!-- Calm Festive Garland Lights -->
+    <div class="garland-strip" aria-hidden="true">
+      <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+      <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+      <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+      <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+      <span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span><span class="garland-bulb"></span>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-kicker">❄ 31 ГРУДНЯ 2026 • НОВОРІЧНА ЛИСТІВКА-ПОДЯКА ❄</span>
+          <h1 id="mainHeading" class="hero-title" tabindex="-1">
+            З Новим 2027 роком,<br />
+            моя <button id="nicknameCycleBtn" type="button" class="nickname-cycle-btn" title="Натисни, щоб змінити лагідне ім'я">Бусіно</button>!
+          </h1>
+          <p class="hero-lead">
+            Дякую тобі за те, що з'явилася в моєму житті у 2026 році й зробила його найтеплішим, найсмішнішим та найсвітлішим роком у світі. Я зібрав тут усі наші збережені миті — від парних Стічів і літньої води до різдвяних бантиків і подорожей крізь століття.
+          </p>
+
+          <div class="ny-countdown" aria-live="polite">
+            <span class="ny-countdown-label">🥂 Новорічний відлік</span>
+            <span id="nyCountdownClock" class="ny-countdown-clock tnum">31 грудня 2026 ✨</span>
+          </div>
+
+          <div class="hero-cta-row">
+            <button id="heroPlaySongBtn" type="button" class="btn-primary">
+              ♪ Слухати новорічну пісню
+            </button>
+            <a href="#momentsSection" class="btn-secondary">
+              Переглянути всі миті 2026 ↓
+            </a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong class="tnum">153</strong>
+              <span>збережені фото в папці</span>
+            </div>
+            <div class="stat-item">
+              <strong class="tnum">4</strong>
+              <span>пори року поруч</span>
+            </div>
+            <div class="stat-item">
+              <strong class="tnum">11</strong>
+              <span>епох у машині часу</span>
+            </div>
+            <div class="stat-item">
+              <strong>∞</strong>
+              <span>обіймів у 2027-му</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-collage" aria-label="Головні спогади 2026 року">
+          <figure class="polaroid polaroid-left">
+            <img id="heroImgLeft" alt="Ми у парних кігурумі Стіча в пледі" decoding="async" />
+            <figcaption>Зимові Стічі ❄</figcaption>
+          </figure>
+          <figure class="polaroid polaroid-main">
+            <img id="heroImgMain" alt="Моя Бусіна в червоних новорічних бантиках" fetchpriority="high" decoding="sync" />
+            <figcaption>Головний подарунок 2026 🎀</figcaption>
+          </figure>
+          <figure class="polaroid polaroid-right">
+            <img id="heroImgRight" alt="Поцілунок у скроню біля літньої води" decoding="async" />
+            <figcaption>Наше літо ☀</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 1: Heartfelt New Year Letter & 6 Pet Names -->
+    <section id="letterSection" class="section section-tint">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">✦ НОВОРІЧНИЙ ЛИСТ ВДЯЧНОСТІ ✦</span>
+          <h2 class="section-title">Дякую долі за наш 2026 рік</h2>
+          <p class="section-desc">Кілька щирих слів, які я хочу залишити тобі перед тим, як годинник проб'є північ.</p>
+        </div>
+
+        <article class="letter-paper reveal-on-scroll">
+          <p class="letter-salutation">Рідна моя Бусіно, Пупсіку, Пупсонко, Любімочко, Кошенятко й Принцесо…</p>
+          <div class="letter-body">
+            <p>
+              Цей 2026 рік пролетів так швидко, але залишив після себе те, що не купиш ні за які гроші — <strong>тебе</strong>. Ще в лютому ми сміялися в парних кігурумі Стіча, у березні грілися кавою в парку, пекли домашні сінабони й годинами балакали по відеодзвінках, а вже в липні ловили літнє сонце біля води й ховали поцілунки за капелюхами в магазині.
+            </p>
+            <p>
+              Я безмежно вдячний тобі за кожну твою щиру усмішку, за твій дзвінкий сміх, за твою ніжність до кожного песика й кошеняти, за те, як старанно ти робила мені манікюр, як смішно носила восьминіжку «Місіс Жопікс» і шапку-хмаринку, і як перетворила наші звичайні вечори під ковдрою на справжній дім.
+            </p>
+            <p>
+              Коли я побачив тебе 15 грудня в усіх тих червоних бантиках, то ще раз переконався: <strong>ти — мій найголовніший подарунок не лише цього року, а й усього життя</strong>. Нехай наш 2027-й буде ще яскравішим, спокійнішим, теплішим і наповненим новими спільними пригодами. Я поруч — і завжди відкриватиму перед тобою всі двері.
+            </p>
+          </div>
+          <div class="letter-sign">
+            <span>З найтеплішою любов'ю у Новий 2027 рік ♥</span>
+            <span>31 грудня 2026</span>
+          </div>
+        </article>
+
+        <div class="section-header" style="margin-top: 1rem;">
+          <span class="section-kicker">✦ СЛОВНИК МОЄЇ НІЖНОСТІ ✦</span>
+          <h2 class="section-title">Шість імен однієї найдорожчої дівчини</h2>
+          <p class="section-desc">Натисни на будь-яку картку, щоб відкрити фото у повному розмірі та зловити порцію тепла.</p>
+        </div>
+
+        <div id="nicknamesGrid" class="nicknames-grid"></div>
+      </div>
+    </section>
+
+    <!-- Chapter 2: All 2026 Moments + 2 Special Interactive Cards -->
+    <section id="momentsSection" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">❄ ХРОНІКА НАШОГО 2026 РОКУ ❄</span>
+          <h2 class="section-title">Усі збережені миті, що гріють серце</h2>
+          <p class="section-desc">Від 25 лютого до Різдва: кожен унікальний момент із твоєї папки, дбайливо впорядкований і підписаний.</p>
+        </div>
+
+        <!-- Two Special Micro-Interactive Easter Eggs from their real photos -->
+        <div class="special-duo">
+          <div class="special-card reveal-on-scroll">
+            <div class="special-card-head">
+              <h3>🥐 Легендарні сінабони: До і Після</h3>
+              <span class="special-date">21 березня • 21:16 → 21:28</span>
+            </div>
+            <p class="special-desc">Потягни повзунок, щоб залити щойно спечені рум'яні булочки щедрою кремовою глазур'ю!</p>
+            <div class="compare-box">
+              <img id="cinnabonBeforeImg" alt="Домашні сінабони щойно з духовки" loading="lazy" />
+              <div id="cinnabonAfterWrap" class="compare-after-wrap">
+                <img id="cinnabonAfterImg" alt="Домашні сінабони в білій глазурі" loading="lazy" />
+              </div>
+              <div id="cinnabonDivider" class="compare-divider" aria-hidden="true">
+                <span class="compare-handle">↔</span>
+              </div>
+              <span class="compare-pill left">21:16 • З духовки</span>
+              <span class="compare-pill right">21:28 • У глазурі</span>
+            </div>
+            <label>
+              <span class="sr-only">Порівняння сінабонів до і після глазурі</span>
+              <input id="cinnabonRange" class="compare-range" type="range" min="0" max="100" value="50" />
+            </label>
+          </div>
+
+          <div class="special-card reveal-on-scroll">
+            <div class="special-card-head">
+              <h3>🎬 Офіційний вердикт Google</h3>
+              <span class="special-date">3 травня • 12:36</span>
+            </div>
+            <p class="special-desc">Різниця між цими двома файлами в папці — рівно 12 секунд. Здогадаєшся, на кого Google сказав ти схожа?</p>
+            <div class="jolie-stage">
+              <div id="jolieHerPane" class="jolie-pane" title="Відкрити у повному розмірі">
+                <img id="jolieHerImg" alt="Травневий портрет Бусіни" loading="lazy" />
+                <span class="jolie-overlay-label">12:36:28 • Моя Бусіна</span>
+              </div>
+              <div id="jolieStarPane" class="jolie-pane is-blurred" title="Натисни, щоб розкрити">
+                <img id="jolieStarImg" alt="Результат пошуку Google — юна Анджеліна Джолі" loading="lazy" />
+                <span class="jolie-overlay-label">12:36:16 • Вердикт Google</span>
+              </div>
+            </div>
+            <div class="jolie-controls">
+              <span class="special-desc">Але оригінал поруч зі мною — ще кращий ♥</span>
+              <button id="jolieToggleBtn" type="button" class="btn-secondary" style="padding:0.5rem 1rem; font-size:0.86rem;">
+                🔍 Розкрити вердикт Google
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Filters (View Transitions powered) -->
+        <div id="filterBar" class="filter-bar" role="group" aria-label="Фільтр спогадів 2026 року"></div>
+
+        <!-- Curated Masonry Gallery -->
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </div>
+    </section>
+
+    <!-- Chapter 3: Interactive Time Machine (All 14 AI Generations + 2026!) -->
+    <section id="timeMachineSection" class="cinema-section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">⏳ МАШИНА ЧАСУ КОХАННЯ ⏳</span>
+          <h2 class="section-title">У будь-якому столітті — тільки ти</h2>
+          <p class="section-desc">Усі твої легендарні подорожі крізь епохи: від первісної доби й Риму до Ренесансу, 80-х і нашого 2026 року.</p>
+        </div>
+
+        <div class="timemachine-shell">
+          <div id="tmFrame" class="tm-frame" title="Натисни, щоб відкрити у повному розмірі">
+            <img id="tmImg" alt="Подорож у часі" loading="lazy" />
+            <span id="tmYearStamp" class="tm-year-stamp tnum">XV століття</span>
+          </div>
+
+          <div class="tm-info">
+            <span id="tmEraBadge" class="tm-era-badge tnum">Епоха 4 з 11</span>
+            <h3 id="tmTitle" class="tm-title">Замок і Ренесанс</h3>
+            <p id="tmSubtitle" class="tm-subtitle">Оксамит, перли й королівська романтика</p>
+            <blockquote id="tmQuote" class="tm-quote"></blockquote>
+
+            <div id="tmVariants" class="tm-variants"></div>
+
+            <div class="tm-controls">
+              <button id="tmPrevBtn" type="button" class="tm-btn">← Попередня епоха</button>
+              <button id="tmNextBtn" type="button" class="tm-btn">Наступна епоха →</button>
+              <button id="tmAutoBtn" type="button" class="tm-btn">▶ Автоподорож епохами</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="tm-scrubber">
+          <label>
+            <span class="sr-only">Обрати епоху на шкалі часу</span>
+            <input id="tmRange" class="tm-range" type="range" min="0" max="10" value="3" />
+          </label>
+          <div id="tmPills" class="tm-pills" role="group" aria-label="Швидкий вибір епохи"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4: «Наші правила Love is...» -->
+    <section id="loveIsSection" class="section section-tint">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">♥ НАШІ ВЛАСНІ ПРАВИЛА ♥</span>
+          <h2 class="section-title">Love is… наша версія</h2>
+          <p class="section-desc">Ті самі рядки з нашої листівки «Love is…» — натискай на кожну плитку, щоб прочитати, чому вона про нас.</p>
+        </div>
+
+        <div class="loveis-art-row">
+          <div class="loveis-art-card reveal-on-scroll" title="Відкрити у повному розмірі">
+            <img id="loveIsArt1" alt="Наша листівка Love is" loading="lazy" />
+          </div>
+          <div class="loveis-art-card reveal-on-scroll" title="Відкрити у повному розмірі">
+            <img id="loveIsArt2" alt="Наше серце Love is" loading="lazy" />
+          </div>
+        </div>
+
+        <div id="loveisGrid" class="loveis-grid"></div>
+      </div>
+    </section>
+
+    <!-- Chapter 5: Original Song for Busina -->
+    <section id="songSection" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">♪ НОВОРІЧНА ПІСНЯ ДЛЯ ТЕБЕ ♪</span>
+          <h2 class="section-title">«Моя Бусіна (Рік із тобою)»</h2>
+          <p class="section-desc">Оригінальний новорічний текст про всі наші миті та ніжна жива мелодія фортепіано й музичної скриньки.</p>
+        </div>
+
+        <div class="song-layout">
+          <aside class="vinyl-card">
+            <div id="vinylDisc" class="vinyl-disc-wrap">
+              <img id="vinylCoverImg" class="vinyl-cover" alt="Обкладинка пісні для Бусіни" loading="lazy" />
+              <span class="vinyl-spindle" aria-hidden="true"></span>
+            </div>
+
+            <div class="song-meta">
+              <h3>Моя Бусіна (Рік із тобою)</h3>
+              <p>Новорічна балада • Фортепіано &amp; музична скринька</p>
+            </div>
+
+            <canvas id="visualizerCanvas" class="visualizer-canvas" width="360" height="64" aria-hidden="true"></canvas>
+
+            <div>
+              <div class="player-progress-bar">
+                <div id="songProgressFill" class="player-progress-fill"></div>
+              </div>
+              <div class="player-time-row tnum" style="margin-top:0.35rem;">
+                <span id="songCurrentTime">0:00</span>
+                <span>1:16 ↻</span>
+              </div>
+            </div>
+
+            <div class="player-controls">
+              <button id="songPlayBtn" type="button" class="btn-primary">▶ Грати пісню для Бусіни</button>
+              <button id="songRestartBtn" type="button" class="btn-secondary" aria-label="Почати пісню спочатку">↺ Спочатку</button>
+            </div>
+
+            <div class="audio-note">
+              ✨ Звучить жива новорічна партитура (Web Audio API), а плеєр готовий до миттєвої підставки студійного вокального треку з Gemini Lyria-4!
+            </div>
+          </aside>
+
+          <div id="lyricsSheet" class="lyrics-sheet" aria-label="Текст пісні Моя Бусіна"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Finale: New Year 2027 Wish & Fireworks -->
+    <section id="finaleSection" class="finale-section">
+      <canvas id="fireworksCanvas" aria-hidden="true"></canvas>
+      <div class="container finale-inner">
+        <span class="section-kicker">🥂 З ПРИЙДЕШНІМ 2027 РОКОМ 🥂</span>
+        <h2 class="finale-title">Нехай наш 2027 буде ще чарівнішим, Принцесо!</h2>
+        <p class="section-desc" style="color:#c7d4cc;">
+          Дякую, що ти з'явилася в моєму житті. Загадуй найсміливіше бажання під бій курантів — а я зроблю все, щоб ти посміхалася так само яскраво щодня.
+        </p>
+
+        <div class="compliment-box">
+          <p id="complimentText" class="compliment-text">
+            «Бусіно, дякую тобі за кожну секунду 2026-го — з тобою навіть звичайний вівторок стає святом!»
+          </p>
+        </div>
+
+        <div class="finale-actions">
+          <button id="launchFireworksBtn" type="button" class="btn-primary">
+            🎆 Запалити новорічний салют 2027!
+          </button>
+          <button id="nextComplimentBtn" type="button" class="tm-btn">
+            💌 Ще одне тепле слово для Бусіни
+          </button>
+          <button id="fwToggleBtn" type="button" class="tm-btn">
+            ⏸ Пауза салюту
+          </button>
+        </div>
+
+        <div class="finale-footer-note">
+          <p id="finaleLikesCount" style="margin:0 0 0.4rem;"></p>
+          <p style="margin:0;">Створено з любов'ю спеціально для моєї Бусіни • 31 грудня 2026 🎄♥</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native <dialog> Lightbox (Modern Web Guidance compliant) -->
+  <dialog id="photoLightbox" class="lightbox" aria-labelledby="lbTitle">
+    <div class="lightbox-grid">
+      <div class="lightbox-media">
+        <img id="lbImg" alt="" />
+        <button id="lbPrev" type="button" class="lightbox-nav prev" aria-label="Попереднє фото">‹</button>
+        <button id="lbNext" type="button" class="lightbox-nav next" aria-label="Наступне фото">›</button>
+      </div>
+      <div class="lightbox-side">
+        <div>
+          <div class="lightbox-close-row">
+            <span id="lbDate" class="lightbox-date"></span>
+            <button id="lbClose" type="button" class="lightbox-close" aria-label="Закрити перегляд">✕</button>
+          </div>
+          <h3 id="lbTitle" class="lightbox-title"></h3>
+          <p id="lbCaption" class="lightbox-caption"></p>
+        </div>
+        <div class="lightbox-actions">
+          <span id="lbCounter" class="tnum" style="font-size:0.84rem; color:#9db3a7;">1 / 1</span>
+          <button id="lbLikeBtn" type="button" class="heart-btn" data-like-btn="" aria-label="Вподобати спогад">♡</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="./photos-bundle.js"></script>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
