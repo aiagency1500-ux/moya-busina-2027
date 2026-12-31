@@ -738,7 +738,11 @@
     let durationSec = DATA.song.durationSec || 193;
 
     if (audio) {
-      audio.src = window.EMBEDDED_SONG_URI || './busina-song.mp3';
+      if (window.EMBEDDED_SONG_URI) {
+        audio.src = window.EMBEDDED_SONG_URI;
+      } else if (!audio.getAttribute('src')) {
+        audio.src = './busina-song.mp3?v=2027suno';
+      }
       audio.loop = true;
     }
 
