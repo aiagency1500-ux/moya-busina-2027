@@ -725,129 +725,53 @@
   }
 
   const musicEngine = (() => {
-    let ctx = null;
-    let analyser = null;
-    let masterGain = null;
-    let isPlaying = false;
-    let stepTimer = null;
-    let progressTimer = null;
-    let stepIndex = 0;
-    let elapsedSec = 0;
-    const TOTAL_DURATION = 76;
-
-    // Warm romantic progression in F major / D minor (frequencies in Hz)
-    const chords = [
-      { bass: 174.61, notes: [261.63, 329.63, 349.23, 440.00], melody: [523.25, 587.33, 659.25, 523.25] }, // Fmaj7
-      { bass: 146.83, notes: [220.00, 261.63, 329.63, 349.23], melody: [440.00, 523.25, 587.33, 523.25] }, // Dm9
-      { bass: 116.54, notes: [233.08, 293.66, 349.23, 440.00], melody: [587.33, 523.25, 440.00, 392.00] }, // Bbmaj7
-      { bass: 130.81, notes: [233.08, 261.63, 329.63, 392.00], melody: [440.00, 523.25, 392.00, 349.23] }, // C9sus
-      { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00], melody: [659.25, 587.33, 523.25, 440.00] }, // Am7
-      { bass: 146.83, notes: [220.00, 293.66, 349.23, 440.00], melody: [523.25, 587.33, 698.46, 659.25] }, // Dm7
-      { bass: 196.00, notes: [233.08, 293.66, 349.23, 392.00], melody: [587.33, 523.25, 466.16, 440.00] }, // Gm7
-      { bass: 130.81, notes: [196.00, 261.63, 329.63, 440.00], melody: [523.25, 440.00, 392.00, 349.23] }  // C6/9
-    ];
-
-    function ensureContext() {
-      if (ctx) return;
-      const AC = window.AudioContext || window.webkitAudioContext;
-      ctx = new AC();
-      masterGain = ctx.createGain();
-      masterGain.gain.value = 0.28;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.value = 2200;
-
-      // Subtle warm delay echo
-      const delay = ctx.createDelay(1.0);
-      delay.delayTime.value = 0.32;
-      const delayGain = ctx.createGain();
-      delayGain.gain.value = 0.22;
-
-      analyser = ctx.createAnalyser();
-      analyser.fftSize = 128;
-
-      masterGain.connect(filter);
-      filter.connect(analyser);
-      filter.connect(delay);
-      delay.connect(delayGain);
-      delayGain.connect(analyser);
-      analyser.connect(ctx.destination);
-    }
-
-    function playFeltTone(freq, startTime, duration, vol = 0.16, type = 'triangle') {
-      if (!ctx || !masterGain) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, startTime);
-
-      gain.gain.setValueAtTime(0.0001, startTime);
-      gain.gain.linearRampToValueAtTime(vol, startTime + 0.045);
-      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-      osc.connect(gain);
-      gain.connect(masterGain);
-      osc.start(startTime);
-      osc.stop(startTime + duration + 0.05);
-    }
-
-    function playMusicBoxNote(freq, startTime) {
-      playFeltTone(freq * 2, startTime, 1.4, 0.055, 'sine');
-      playFeltTone(freq, startTime, 1.9, 0.09, 'triangle');
-    }
-
-    function triggerStep() {
-      if (!isPlaying || !ctx) return;
-      const now = ctx.currentTime + 0.03;
-      const bar = Math.floor(stepIndex / 4) % chords.length;
-      const beat = stepIndex % 4;
-      const chord = chords[bar];
-
-      if (beat === 0) {
-        // Warm bass + soft rolled felt-piano chord
-        playFeltTone(chord.bass, now, 3.4, 0.22, 'sine');
-        chord.notes.forEach((n, idx) => {
-          playFeltTone(n, now + idx * 0.065, 3.1, 0.11, 'triangle');
-        });
-      } else if (beat === 2) {
-        // Gentle mid-bar shimmer chord
-        playFeltTone(chord.notes[1], now, 1.8, 0.07, 'sine');
-        playFeltTone(chord.notes[3], now + 0.05, 1.8, 0.07, 'sine');
-      }
-
-      // Music-box melody note on every beat
-      const melFreq = chord.melody[beat];
-      if (melFreq) {
-        playMusicBoxNote(melFreq, now + 0.02);
-      }
-
-      stepIndex++;
-    }
-
+    const audio = document.getElementById('sunoAudio');
+    const seekRange = document.getElementById('songSeekRange');
+    const curTimeEl = document.getElementById('songCurrentTime');
+    const totalTimeEl = document.getElementById('songTotalTime');
     const visCanvas = document.getElementById('visualizerCanvas');
     const visCtx = visCanvas?.getContext('2d');
-    let visRaf = null;
 
-    function drawVisualizer() {
+    let isPlaying = false;
+    let isSeeking = false;
+    let visRaf = null;
+    let durationSec = DATA.song.durationSec || 193;
+
+    if (audio) {
+      audio.src = window.EMBEDDED_SONG_URI || './busina-song.mp3';
+      audio.loop = true;
+    }
+
+    function fmtTime(sec) {
+      const safe = Math.max(0, Number.isFinite(sec) ? sec : 0);
+      const m = Math.floor(safe / 60);
+      const s = Math.floor(safe % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function drawVisualizer(ts = 0) {
       if (!visCanvas || !visCtx) return;
       const w = visCanvas.width;
       const h = visCanvas.height;
       visCtx.clearRect(0, 0, w, h);
 
       const style = getComputedStyle(document.documentElement);
-      const crimson = style.getPropertyValue('--crimson').trim() || '#b02e3f';
-      const gold = style.getPropertyValue('--gold').trim() || '#b8833d';
+      const crimson = style.getPropertyValue('--crimson').trim() || '#d63a4c';
+      const gold = style.getPropertyValue('--gold').trim() || '#e6ba65';
 
       const bars = 32;
       const barW = w / bars;
 
-      if (isPlaying && analyser) {
-        const data = new Uint8Array(analyser.frequencyBinCount);
-        analyser.getByteFrequencyData(data);
+      if (isPlaying && !reducedMotion()) {
+        const t = ts * 0.0045;
         for (let i = 0; i < bars; i++) {
-          const val = data[i] || 0;
-          const bh = Math.max(4, (val / 255) * (h - 10));
+          const wave =
+            Math.sin(t * 1.4 + i * 0.42) * 0.38 +
+            Math.cos(t * 2.3 - i * 0.27) * 0.28 +
+            Math.sin(t * 0.9 + i * 0.85) * 0.24;
+          const norm = Math.max(0.14, Math.min(1, 0.52 + wave * 0.55));
+          const centerBoost = 1 - Math.abs(i - bars / 2) / (bars * 0.72);
+          const bh = Math.max(6, norm * centerBoost * (h - 10));
           visCtx.fillStyle = i % 2 === 0 ? crimson : gold;
           visCtx.beginPath();
           visCtx.roundRect(i * barW + 2, (h - bh) / 2, Math.max(2, barW - 4), bh, 3);
@@ -856,8 +780,8 @@
         visRaf = requestAnimationFrame(drawVisualizer);
       } else {
         for (let i = 0; i < bars; i++) {
-          const bh = 6 + Math.sin(i * 0.45) * 4;
-          visCtx.fillStyle = 'rgba(150, 120, 110, 0.35)';
+          const bh = isPlaying ? 14 + Math.sin(i * 0.6) * 8 : 6 + Math.sin(i * 0.45) * 4;
+          visCtx.fillStyle = isPlaying ? gold : 'rgba(150, 145, 130, 0.38)';
           visCtx.beginPath();
           visCtx.roundRect(i * barW + 2, (h - bh) / 2, Math.max(2, barW - 4), bh, 3);
           visCtx.fill();
@@ -865,18 +789,11 @@
       }
     }
 
-    function fmtTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${String(s).padStart(2, '0')}`;
-    }
-
     function syncPlayerUI() {
       const topBtn = document.getElementById('topMusicBtn');
       const mainBtn = document.getElementById('songPlayBtn');
       const vinyl = document.getElementById('vinylDisc');
-      const fill = document.getElementById('songProgressFill');
-      const curTime = document.getElementById('songCurrentTime');
+      const current = audio ? audio.currentTime : 0;
 
       topBtn?.classList.toggle('is-playing', isPlaying);
       if (topBtn) {
@@ -886,53 +803,100 @@
       if (mainBtn) mainBtn.textContent = isPlaying ? '⏸ Пауза' : '▶ Грати пісню для Бусіни';
       vinyl?.classList.toggle('is-spinning', isPlaying);
 
-      if (fill) fill.style.width = `${Math.min(100, (elapsedSec / TOTAL_DURATION) * 100)}%`;
-      if (curTime) curTime.textContent = fmtTime(elapsedSec);
+      if (curTimeEl) curTimeEl.textContent = fmtTime(current);
+      if (totalTimeEl) totalTimeEl.textContent = fmtTime(durationSec);
+      if (seekRange && !isSeeking) {
+        seekRange.max = String(Math.ceil(durationSec));
+        seekRange.value = String(current);
+      }
 
-      // Highlight active stanza
+      // Highlight active stanza based on song playback position
       const stanzas = DATA.song.stanzas;
       let activeIdx = 0;
       for (let i = 0; i < stanzas.length; i++) {
-        if (elapsedSec >= stanzas[i].timeSec) activeIdx = i;
+        if (current >= stanzas[i].timeSec) activeIdx = i;
       }
       document.querySelectorAll('.stanza').forEach((el) => {
         el.classList.toggle('is-active', isPlaying && Number(el.dataset.stanzaIdx) === activeIdx);
       });
     }
 
+    function setupMediaSession() {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: DATA.song.title,
+          artist: 'Для моєї Бусіни ♥',
+          album: 'Новий рік 2027'
+        });
+        navigator.mediaSession.setActionHandler('play', () => play());
+        navigator.mediaSession.setActionHandler('pause', () => pause());
+      } catch (_) {}
+    }
+
     function play() {
-      ensureContext();
-      if (ctx.state === 'suspended') ctx.resume();
-      if (isPlaying) return;
-      isPlaying = true;
-      triggerStep();
-      stepTimer = setInterval(triggerStep, 780);
-      progressTimer = setInterval(() => {
-        elapsedSec = (elapsedSec + 0.25) % TOTAL_DURATION;
-        syncPlayerUI();
-      }, 250);
-      syncPlayerUI();
-      drawVisualizer();
+      if (!audio) return;
+      setupMediaSession();
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          isPlaying = false;
+          syncPlayerUI();
+        });
+      }
     }
 
     function pause() {
-      isPlaying = false;
-      clearInterval(stepTimer);
-      clearInterval(progressTimer);
-      if (visRaf) cancelAnimationFrame(visRaf);
-      syncPlayerUI();
-      drawVisualizer();
+      if (!audio) return;
+      audio.pause();
     }
 
     function restart() {
-      elapsedSec = 0;
-      stepIndex = 0;
-      syncPlayerUI();
-      if (!isPlaying) play();
+      if (!audio) return;
+      audio.currentTime = 0;
+      play();
     }
 
     function toggle() {
-      isPlaying ? pause() : play();
+      if (!audio) return;
+      audio.paused ? play() : pause();
+    }
+
+    if (audio) {
+      audio.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          durationSec = audio.duration;
+        }
+        syncPlayerUI();
+      });
+      audio.addEventListener('play', () => {
+        isPlaying = true;
+        syncPlayerUI();
+        if (visRaf) cancelAnimationFrame(visRaf);
+        visRaf = requestAnimationFrame(drawVisualizer);
+      });
+      audio.addEventListener('pause', () => {
+        isPlaying = false;
+        if (visRaf) cancelAnimationFrame(visRaf);
+        visRaf = null;
+        syncPlayerUI();
+        drawVisualizer();
+      });
+      audio.addEventListener('timeupdate', syncPlayerUI);
+    }
+
+    if (seekRange && audio) {
+      seekRange.addEventListener('pointerdown', () => { isSeeking = true; });
+      seekRange.addEventListener('pointerup', () => { isSeeking = false; });
+      seekRange.addEventListener('input', (e) => {
+        const target = Number(e.target.value);
+        if (curTimeEl) curTimeEl.textContent = fmtTime(target);
+        audio.currentTime = target;
+      });
+      seekRange.addEventListener('change', (e) => {
+        audio.currentTime = Number(e.target.value);
+        isSeeking = false;
+      });
     }
 
     drawVisualizer();

@@ -307,7 +307,7 @@
         <div class="section-header">
           <span class="section-kicker">♪ НОВОРІЧНА ПІСНЯ ДЛЯ ТЕБЕ ♪</span>
           <h2 class="section-title">«Моя Бусіна (Рік із тобою)»</h2>
-          <p class="section-desc">Оригінальний новорічний текст про всі наші миті та ніжна жива мелодія фортепіано й музичної скриньки.</p>
+          <p class="section-desc">Справжня пісня, створена спеціально для тебе про всі наші миті 2026 року — вмикай і читай рядки нижче ♥</p>
         </div>
 
         <div class="song-layout">
@@ -319,18 +319,21 @@
 
             <div class="song-meta">
               <h3>Моя Бусіна (Рік із тобою)</h3>
-              <p>Новорічна балада • Фортепіано &amp; музична скринька</p>
+              <p>Особиста новорічна пісня • 2026 → 2027</p>
             </div>
+
+            <audio id="sunoAudio" preload="metadata" playsinline></audio>
 
             <canvas id="visualizerCanvas" class="visualizer-canvas" width="360" height="64" aria-hidden="true"></canvas>
 
             <div>
-              <div class="player-progress-bar">
-                <div id="songProgressFill" class="player-progress-fill"></div>
-              </div>
-              <div class="player-time-row tnum" style="margin-top:0.35rem;">
+              <label>
+                <span class="sr-only">Перемотування пісні</span>
+                <input id="songSeekRange" class="compare-range" type="range" min="0" max="193" step="0.5" value="0" />
+              </label>
+              <div class="player-time-row tnum" style="margin-top:0.25rem;">
                 <span id="songCurrentTime">0:00</span>
-                <span>1:16 ↻</span>
+                <span id="songTotalTime">3:12</span>
               </div>
             </div>
 
@@ -340,7 +343,7 @@
             </div>
 
             <div class="audio-note">
-              ✨ Звучить жива новорічна партитура (Web Audio API), а плеєр готовий до миттєвої підставки студійного вокального треку з Gemini Lyria-4!
+              🎶 Можна слухати прямо на телефоні, перемотувати й гортати фото листівки під нашу пісню ♥
             </div>
           </aside>
 
