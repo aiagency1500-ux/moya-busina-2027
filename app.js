@@ -91,15 +91,16 @@
     if (!snowCanvas) return;
     snowCanvas.width = window.innerWidth;
     snowCanvas.height = window.innerHeight;
-    const count = Math.min(72, Math.max(28, Math.floor(window.innerWidth / 22)));
+    const isMobile = window.innerWidth < 640;
+    const count = isMobile ? 26 : Math.min(68, Math.max(32, Math.floor(window.innerWidth / 22)));
     flakes = Array.from({ length: count }, () => ({
       x: Math.random() * snowCanvas.width,
       y: Math.random() * snowCanvas.height,
-      r: 1.2 + Math.random() * 2.8,
-      vy: 0.45 + Math.random() * 0.95,
-      vx: (Math.random() - 0.5) * 0.45,
+      r: 1.2 + Math.random() * 2.6,
+      vy: 0.45 + Math.random() * 0.9,
+      vx: (Math.random() - 0.5) * 0.4,
       drift: Math.random() * Math.PI * 2,
-      alpha: 0.28 + Math.random() * 0.52
+      alpha: 0.28 + Math.random() * 0.5
     }));
   }
 
@@ -134,7 +135,10 @@
 
   function syncSnowUI() {
     if (snowToggleBtn) {
-      snowToggleBtn.textContent = snowActive ? '❄ Сніг: вкл' : '❄ Сніг: пауза';
+      snowToggleBtn.innerHTML = snowActive
+        ? '❄<span class="btn-text-full"> Сніг: вкл</span>'
+        : '❄<span class="btn-text-full"> Сніг: пауза</span>';
+      snowToggleBtn.style.opacity = snowActive ? '1' : '0.62';
     }
     if (snowActive && !snowRaf) {
       initSnowflakes();
@@ -189,7 +193,9 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute('data-theme', theme);
     if (themeBtn) {
-      themeBtn.textContent = theme === 'light' ? '🌲 Новорічна ніч' : '☀ Сніжний ранок';
+      themeBtn.innerHTML = theme === 'light'
+        ? '🌲<span class="btn-text-full"> Новорічна ніч</span>'
+        : '☀<span class="btn-text-full"> Сніжний ранок</span>';
       themeBtn.setAttribute('aria-label', theme === 'light' ? 'Перемкнути на темну новорічну тему' : 'Перемкнути на світлу сніжну тему');
     }
     try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
@@ -341,12 +347,38 @@
   if (cinnabonBefore && cinnabonAfter) {
     cinnabonBefore.src = photoSrc(143);
     cinnabonAfter.src = photoSrc(33);
+    const compareBox = cinnabonBefore.closest('.compare-box');
     const updateCompare = (val) => {
-      const pct = Number(val);
+      const pct = Math.min(100, Math.max(0, Number(val)));
       cinnabonAfterWrap.style.clipPath = `inset(0 0 0 ${pct}%)`;
       cinnabonDivider.style.left = `${pct}%`;
+      if (cinnabonRange && Number(cinnabonRange.value) !== Math.round(pct)) {
+        cinnabonRange.value = String(Math.round(pct));
+      }
     };
     cinnabonRange?.addEventListener('input', (e) => updateCompare(e.target.value));
+
+    if (compareBox) {
+      let dragging = false;
+      const moveFromClientX = (clientX) => {
+        const rect = compareBox.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const pct = ((clientX - rect.left) / rect.width) * 100;
+        updateCompare(pct);
+      };
+      compareBox.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        compareBox.setPointerCapture?.(e.pointerId);
+        moveFromClientX(e.clientX);
+      });
+      compareBox.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        moveFromClientX(e.clientX);
+      });
+      const stopDrag = () => { dragging = false; };
+      compareBox.addEventListener('pointerup', stopDrag);
+      compareBox.addEventListener('pointercancel', stopDrag);
+    }
     updateCompare(50);
   }
 
@@ -532,7 +564,11 @@
       if (tmRange) tmRange.value = String(tmEraIdx);
 
       tmPills?.querySelectorAll('.tm-pill').forEach((p) => {
-        p.setAttribute('aria-pressed', String(Number(p.dataset.tmIdx) === tmEraIdx));
+        const active = Number(p.dataset.tmIdx) === tmEraIdx;
+        p.setAttribute('aria-pressed', String(active));
+        if (active && window.innerWidth <= 640) {
+          p.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
       });
 
       if (tmVariants) {
@@ -571,17 +607,39 @@
   document.getElementById('tmPrevBtn')?.addEventListener('click', () => updateTimeMachine(tmEraIdx - 1, 0, true));
   document.getElementById('tmNextBtn')?.addEventListener('click', () => updateTimeMachine(tmEraIdx + 1, 0, true));
 
-  document.getElementById('tmFrame')?.addEventListener('click', () => {
-    const allTmItems = [];
-    let startIndex = 0;
-    DATA.timeMachine.forEach((era, eIdx) => {
-      era.photos.forEach((pid, sIdx) => {
-        if (eIdx === tmEraIdx && sIdx === tmPhotoSubIdx) startIndex = allTmItems.length;
-        allTmItems.push({ id: pid, title: `${era.title} (${era.era})`, date: era.subtitle, caption: era.quote });
+  const tmFrameEl = document.getElementById('tmFrame');
+  let tmSwipedAt = 0;
+  if (tmFrameEl) {
+    let txStart = 0;
+    let tyStart = 0;
+    tmFrameEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      txStart = e.touches[0].clientX;
+      tyStart = e.touches[0].clientY;
+    }, { passive: true });
+    tmFrameEl.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - txStart;
+      const dy = e.changedTouches[0].clientY - tyStart;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        tmSwipedAt = Date.now();
+        updateTimeMachine(tmEraIdx + (dx < 0 ? 1 : -1), 0, true);
+      }
+    }, { passive: true });
+
+    tmFrameEl.addEventListener('click', () => {
+      if (Date.now() - tmSwipedAt < 350) return;
+      const allTmItems = [];
+      let startIndex = 0;
+      DATA.timeMachine.forEach((era, eIdx) => {
+        era.photos.forEach((pid, sIdx) => {
+          if (eIdx === tmEraIdx && sIdx === tmPhotoSubIdx) startIndex = allTmItems.length;
+          allTmItems.push({ id: pid, title: `${era.title} (${era.era})`, date: era.subtitle, caption: era.quote });
+        });
       });
+      openLightboxFromList(allTmItems, startIndex);
     });
-    openLightboxFromList(allTmItems, startIndex);
-  });
+  }
 
   function stopAutoTour() {
     if (tmAutoTimer) {
@@ -823,7 +881,7 @@
       topBtn?.classList.toggle('is-playing', isPlaying);
       if (topBtn) {
         const label = topBtn.querySelector('.music-label');
-        if (label) label.textContent = isPlaying ? 'Пауза' : 'Наша пісня';
+        if (label) label.textContent = isPlaying ? 'Пауза' : 'Пісня';
       }
       if (mainBtn) mainBtn.textContent = isPlaying ? '⏸ Пауза' : '▶ Грати пісню для Бусіни';
       vinyl?.classList.toggle('is-spinning', isPlaying);
@@ -969,6 +1027,26 @@
       renderLightboxItem();
     }
   });
+
+  // Mobile touch swipe navigation inside Lightbox
+  if (lightbox) {
+    let lxStart = 0;
+    let lyStart = 0;
+    lightbox.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      lxStart = e.touches[0].clientX;
+      lyStart = e.touches[0].clientY;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', (e) => {
+      if (!e.changedTouches.length || lbList.length <= 1) return;
+      const dx = e.changedTouches[0].clientX - lxStart;
+      const dy = e.changedTouches[0].clientY - lyStart;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        lbIndex = (lbIndex + (dx < 0 ? 1 : -1) + lbList.length) % lbList.length;
+        renderLightboxItem();
+      }
+    }, { passive: true });
+  }
 
   // =========================================================================
   // Finale — Compliment Generator & Offscreen-Paused Heart Fireworks Canvas
